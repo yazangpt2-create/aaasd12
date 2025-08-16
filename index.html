@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>العلم نور - تسجيل الدخول ومنصة التعليم</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Cairo for Arabic readability -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl; /* Set direction to right-to-left for Arabic */
+            text-align: right;
+            background-color: #f8fafc; /* Light blue-gray background */
+            min-height: 100vh; /* Ensure body takes full viewport height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        /* Custom animation for fade-in effect */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        /* Custom animation for subtle pulse effect */
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 3s ease-in-out infinite;
+        }
+        /* Specific styling for course cards hover effect */
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Styles for showing/hiding main content vs login */
+        #main-educational-content,
+        #login-container {
+            transition: all 0.5s ease-in-out;
+        }
+        #main-educational-content.hidden,
+        #login-container.hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none; /* Disable interaction when hidden */
+        }
+        #login-container {
+            min-width: 320px; /* Ensure a minimum width for login box */
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50">
+        <div class="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-100"></div>
+        <p class="text-white text-lg ml-4">جاري التحميل...</p>
+    </div>
+
+    <!-- Custom Message Box -->
+    <div id="message-box" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-xl z-50 transform scale-0 transition-all duration-300 ease-out">
+        <p id="message-text" class="text-gray-800 text-lg mb-4"></p>
+        <button id="message-close-button" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition duration-200">موافق</button>
+    </div>
+
+    <!-- Login Container -->
+    <div id="login-container" class="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm text-center transform transition-all duration-300 scale-100 relative">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">تسجيل الدخول</h2>
+
+        <div class="relative flex py-5 items-center">
+            <div class="flex-grow border-t border-gray-300"></div>
+            <span class="flex-shrink mx-4 text-gray-500">أو</span>
+            <div class="flex-grow border-t border-gray-300"></div>
+        </div>
+
+        <!-- Google Login Button -->
+        <button id="google-login-button" class="w-full flex items-center justify-center bg-red-600 text-white p-3 rounded-lg font-semibold hover:bg-red-700 transition duration-200 mb-4">
+            <svg class="w-5 h-5 ml-2" viewBox="0 0 48 48"> <!-- ml-2 for right-to-left -->
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.6-6.44C35.9 2.18 30.7 0 24 0 14.62 0 6.51 5.38 2.56 13.22l8.1 6.24C12.43 13.72 17.7 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.58c0-.85-.07-1.7-.19-2.58H24v4.67h12.44c-.7 3.2-2.98 5.8-6.6 7.7L36.8 44c6.35-4.62 10.02-11.85 10.02-20.42z"/>
+                <path fill="#FBBC04" d="M10.42 33.54c-.81-2.43-1.28-5.06-1.28-7.54s.47-5.11 1.28-7.54L2.56 13.22C.99 16.21 0 19.95 0 24s.99 7.79 2.56 10.78l7.86-6.24z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.86-6.24c-2.22 1.48-5.07 2.37-8.03 2.37-6.29 0-11.58-4.22-13.47-9.98l-8.1 6.24C6.51 42.62 14.62 48 24 48z"/>
+                <path fill="none" d="M0 0h48v48H0z"/>
+            </svg>
+            تسجيل الدخول باستخدام جوجل
+        </button>
+
+        <!-- Guest Login Button -->
+        <button id="guest-login-button" class="w-full bg-gray-700 text-white p-3 rounded-lg font-semibold hover:bg-gray-800 transition duration-200">
+            المتابعة كضيف
+        </button>
+    </div>
+
+    <!-- Main Educational Website Content (Initially hidden) -->
+    <div id="main-educational-content" class="hidden w-full">
+        <!-- Header Section -->
+        <header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-4 shadow-md">
+            <div class="container mx-auto flex justify-between items-center px-4">
+                <!-- Logo/Site Title -->
+                <a href="#" class="text-3xl font-bold rounded-lg p-2 hover:bg-blue-700 transition duration-300">
+                    العلم نور ✨
+                </a>
+                <!-- Navigation -->
+                <nav>
+                    <ul class="flex space-x-6 space-x-reverse items-center">
+                        <li><a href="#hero" class="text-lg hover:text-blue-200 transition duration-300 font-semibold">الرئيسية</a></li>
+                        <li><a href="#courses" class="text-lg hover:text-blue-200 transition duration-300 font-semibold">الدورات</a></li>
+                        <li><a href="#about" class="text-lg hover:text-blue-200 transition duration-300 font-semibold">عنا</a></li>
+                        <li><a href="#contact" class="text-lg hover:text-blue-200 transition duration-300 font-semibold">اتصل بنا</a></li>
+                        <!-- User Info and Logout Button -->
+                        <li class="flex items-center text-sm font-medium mr-4">
+                            <span id="header-user-email" class="ml-2 text-blue-200 break-all"></span>
+                            <button id="header-logout-button" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-full text-sm font-semibold transition duration-300">
+                                تسجيل الخروج
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section id="hero" class="relative bg-gradient-to-br from-blue-100 to-indigo-200 py-20 md:py-32 overflow-hidden">
+            <div class="container mx-auto flex flex-col md:flex-row items-center justify-between px-4">
+                <!-- Text Content -->
+                <div class="md:w-1/2 text-center md:text-right mb-10 md:mb-0 animate-fade-in">
+                    <h1 class="text-5xl md:text-6xl font-extrabold text-gray-800 leading-tight mb-6 drop-shadow-md">
+                        تعلم. ابدع. انطلق.
+                    </h1>
+                    <p class="text-xl md:text-2xl text-gray-700 mb-8 max-w-xl mx-auto md:mr-0">
+                        منصة العلم نور تقدم لك أفضل الدورات التعليمية لتطوير مهاراتك والوصول إلى آفاق جديدة.
+                    </p>
+                    <a href="#courses" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                        اكتشف دوراتنا الآن
+                    </a>
+                </div>
+                <!-- Animated Image (Placeholder) -->
+                <div class="md:w-1/2 flex justify-center md:justify-end animate-fade-in animate-pulse-subtle">
+                    <img src="https://placehold.co/500x350/ADD8E6/0000FF?text=صورة+تعليمية+متحركة"
+                         alt="صورة تعليمية متحركة"
+                         class="w-full max-w-md h-auto rounded-xl shadow-2xl transition-all duration-500 ease-in-out">
+                </div>
+            </div>
+            <!-- Background decorative shapes (for dynamic feel) -->
+            <div class="absolute bottom-0 left-0 w-48 h-48 bg-blue-300 rounded-full opacity-30 blur-xl transform translate-x-1/2 translate-y-1/2"></div>
+            <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-300 rounded-full opacity-30 blur-xl transform -translate-x-1/2 -translate-y-1/2"></div>
+        </section>
+
+        <!-- Courses Section -->
+        <section id="courses" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-bold text-gray-800 text-center mb-12 animate-fade-in">دوراتنا المميزة</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Course Card 1 -->
+                    <div class="bg-gray-50 rounded-xl shadow-lg p-6 flex flex-col items-center text-center course-card transform transition duration-300 animate-fade-in" style="animation-delay: 0.1s;">
+                        <img src="https://placehold.co/300x200/B0E0E6/333333?text=برمجة+الويب" alt="دورة برمجة الويب" class="w-full h-48 object-cover rounded-lg mb-4 shadow-md">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-2">تطوير الويب الشامل</h3>
+                        <p class="text-gray-600 mb-4">تعلم بناء مواقع وتطبيقات ويب ديناميكية من الصفر حتى الاحتراف باستخدام أحدث التقنيات.</p>
+                        <a href="#" class="inline-block bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-full font-semibold transition duration-300">
+                            اشترك الآن
+                        </a>
+                    </div>
+                    <!-- Course Card 2 -->
+                    <div class="bg-gray-50 rounded-xl shadow-lg p-6 flex flex-col items-center text-center course-card transform transition duration-300 animate-fade-in" style="animation-delay: 0.2s;">
+                        <img src="https://placehold.co/300x200/DDA0DD/333333?text=تصميم+الجرافيك" alt="دورة تصميم الجرافيك" class="w-full h-48 object-cover rounded-lg mb-4 shadow-md">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-2">أساسيات تصميم الجرافيك</h3>
+                        <p class="text-gray-600 mb-4">اكتسب المهارات الأساسية في التصميم الجرافيكي وإنشاء تصاميم إبداعية باستخدام برامج التصميم الرائدة.</p>
+                        <a href="#" class="inline-block bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-full font-semibold transition duration-300">
+                            اشترك الآن
+                        </a>
+                    </div>
+                    <!-- Course Card 3 -->
+                    <div class="bg-gray-50 rounded-xl shadow-lg p-6 flex flex-col items-center text-center course-card transform transition duration-300 animate-fade-in" style="animation-delay: 0.3s;">
+                        <img src="https://placehold.co/300x200/F0E68C/333333?text=الذكاء+الاصطناعي" alt="دورة الذكاء الاصطناعي" class="w-full h-48 object-cover rounded-lg mb-4 shadow-md">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-2">مقدمة في الذكاء الاصطناعي</h3>
+                        <p class="text-gray-600 mb-4">تعرف على مفاهيم الذكاء الاصطناعي وتعلم كيفية بناء نماذج التعلم الآلي البسيطة.</p>
+                        <a href="#" class="inline-block bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-full font-semibold transition duration-300">
+                            اشترك الآن
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-16 md:py-24 bg-blue-50">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-4xl font-bold text-gray-800 mb-12 animate-fade-in">من نحن</h2>
+                <div class="max-w-3xl mx-auto text-lg text-gray-700 animate-fade-in" style="animation-delay: 0.1s;">
+                    <p class="mb-6">
+                        "العلم نور" هي منصة تعليمية رائدة تهدف إلى توفير محتوى تعليمي عالي الجودة وسهل الوصول إليه للجميع. نؤمن بأن التعليم هو مفتاح التقدم، ونسعى جاهدين لتمكين الأفراد من اكتساب المهارات والمعرفة اللازمة لتحقيق أهدافهم.
+                    </p>
+                    <p>
+                        مع فريق من الخبراء والمعلمين المعتمدين، نقدم دورات شاملة وتفاعلية تغطي مجموعة واسعة من المجالات، من التكنولوجيا والبرمجة إلى التصميم والإبداع. انضم إلينا اليوم وابدأ رحلتك التعليمية نحو مستقبل مشرق!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-bold text-gray-800 text-center mb-12 animate-fade-in">اتصل بنا</h2>
+                <div class="max-w-xl mx-auto bg-gray-50 p-8 rounded-xl shadow-lg animate-fade-in" style="animation-delay: 0.1s;">
+                    <form>
+                        <div class="mb-6">
+                            <label for="name" class="block text-gray-700 text-lg font-semibold mb-2">الاسم الكامل</label>
+                            <input type="text" id="name" name="name" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200" placeholder="أدخل اسمك">
+                        </div>
+                        <div class="mb-6">
+                            <label for="email_contact" class="block text-gray-700 text-lg font-semibold mb-2">البريد الإلكتروني</label>
+                            <input type="email" id="email_contact" name="email_contact" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200" placeholder="أدخل بريدك الإلكتروني">
+                        </div>
+                        <div class="mb-6">
+                            <label for="message" class="block text-gray-700 text-lg font-semibold mb-2">رسالتك</label>
+                            <textarea id="message" name="message" rows="6" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200" placeholder="اكتب رسالتك هنا..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                            إرسال الرسالة
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Section -->
+        <footer class="bg-gray-900 text-white py-8">
+            <div class="container mx-auto text-center px-4">
+                <p>&copy; 2025 العلم نور. جميع الحقوق محفوظة.</p>
+                <div class="flex justify-center space-x-4 space-x-reverse mt-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">فيسبوك</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">تويتر</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition duration-300">لينكد إن</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Supabase SDK -->
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+        // Show custom message box instead of alert
+        function showMessage(message) {
+            const messageBox = document.getElementById('message-box');
+            const messageText = document.getElementById('message-text');
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+            messageBox.classList.add('scale-100');
+            messageBox.classList.remove('scale-0');
+        }
+
+        document.getElementById('message-close-button').addEventListener('click', () => {
+            const messageBox = document.getElementById('message-box');
+            messageBox.classList.add('scale-0');
+            messageBox.classList.remove('scale-100');
+            setTimeout(() => messageBox.classList.add('hidden'), 300); // Hide after transition
+        });
+
+        // Supabase Configuration - REPLACE WITH YOUR ACTUAL SUPABASE PROJECT DETAILS
+        const SUPABASE_URL = 'https://raxawgjhqnflmeceypmf.supabase.co'; // تم لصق عنوان URL للمشروع هنا
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJheGF3Z2pocW5mbG1lY2V5cG1mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUzNDMwMTAsImV4cCI6MjA3MDkxOTAxMH0.iFHFPjs1shJ_27Y47JiChB1R7htlzpdLBlPKB-P4d3o';
+
+        let supabase = null;
+
+        const loginContainer = document.getElementById('login-container');
+        const mainEducationalContent = document.getElementById('main-educational-content');
+        const googleLoginBtn = document.getElementById('google-login-button');
+        const guestLoginBtn = document.getElementById('guest-login-button');
+        const headerLogoutBtn = document.getElementById('header-logout-button');
+        const headerUserEmail = document.getElementById('header-user-email');
+        const loadingSpinner = document.getElementById('loading-spinner');
+
+        // Function to show/hide spinner
+        function toggleSpinner(show) {
+            if (show) {
+                loadingSpinner.classList.remove('hidden');
+            } else {
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+
+        async function initializeSupabase() {
+            toggleSpinner(true);
+            try {
+                if (SUPABASE_URL === 'YOUR_SUPABASE_PROJECT_URL') { // Removed this check now as URL is provided
+                    showMessage("خطأ: يرجى استبدال YOUR_SUPABASE_PROJECT_URL في الكود بتفاصيل مشروع Supabase الخاص بك.");
+                    toggleSpinner(false);
+                    return;
+                }
+
+                supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                // Listen for authentication state changes from Supabase
+                supabase.auth.onAuthStateChange((event, session) => {
+                    console.log('Supabase Auth Event:', event, 'Session:', session);
+                    if (session && session.user) {
+                        // User is signed in via Supabase
+                        headerUserEmail.textContent = session.user.email || 'غير متوفر';
+                        loginContainer.classList.add('hidden');
+                        loginContainer.classList.remove('flex'); // Remove flex when hidden
+                        mainEducationalContent.classList.remove('hidden');
+                        mainEducationalContent.classList.add('opacity-100', 'translate-y-0');
+
+                        // Re-trigger scroll animations after content is visible
+                        setTimeout(() => {
+                            const event = new Event('DOMContentLoaded');
+                            document.dispatchEvent(event);
+                        }, 500); // Small delay to allow visibility transition
+                    } else {
+                        // User is signed out or no active session (including initial load for non-guests)
+                        mainEducationalContent.classList.add('hidden');
+                        mainEducationalContent.classList.remove('opacity-100', 'translate-y-0');
+                        loginContainer.classList.remove('hidden');
+                        loginContainer.classList.add('flex'); // Add flex when visible (for centering)
+                    }
+                    toggleSpinner(false);
+                });
+
+                // Check initial session (for page reload or existing session)
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session) {
+                    console.log("Existing Supabase session found.");
+                    // onAuthStateChange will handle UI update
+                } else {
+                    console.log("No active Supabase session.");
+                    // Show login screen initially if no session
+                    toggleSpinner(false);
+                }
+
+            } catch (error) {
+                toggleSpinner(false);
+                console.error("Error initializing Supabase:", error);
+                showMessage(`خطأ في تهيئة Supabase: ${error.message}`);
+            }
+        }
+
+        // Google Sign-In with Supabase
+        googleLoginBtn.addEventListener('click', async () => {
+            toggleSpinner(true);
+            try {
+                // redirectTo: Where Supabase should redirect after Google login (current page)
+                const { data, error } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: window.location.origin // Redirect back to the current origin
+                    }
+                });
+
+                if (error) throw error;
+                console.log("Google sign-in initiated:", data);
+                // Supabase handles the redirect, onAuthStateChange will trigger on return
+            } catch (error) {
+                toggleSpinner(false);
+                console.error("Error during Google sign-in:", error);
+                showMessage(`خطأ في تسجيل الدخول بجوجل: ${error.message}`);
+            }
+        });
+
+        // Guest Sign-In - This will simply show the main content without Supabase authentication
+        guestLoginBtn.addEventListener('click', () => {
+            toggleSpinner(true);
+            // Simulate guest login by just showing the content
+            headerUserEmail.textContent = 'ضيف'; // Set email text for guest
+            loginContainer.classList.add('hidden');
+            loginContainer.classList.remove('flex');
+            mainEducationalContent.classList.remove('hidden');
+            mainEducationalContent.classList.add('opacity-100', 'translate-y-0');
+
+            // Re-trigger scroll animations
+            setTimeout(() => {
+                const event = new Event('DOMContentLoaded');
+                document.dispatchEvent(event);
+            }, 500);
+
+            toggleSpinner(false);
+        });
+
+        // Logout with Supabase
+        headerLogoutBtn.addEventListener('click', async () => {
+            toggleSpinner(true);
+            try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+                console.log("Logged out from Supabase.");
+                // onAuthStateChange will handle UI update
+            } catch (error) {
+                toggleSpinner(false);
+                console.error("Error during logout:", error);
+                showMessage(`خطأ في تسجيل الخروج: ${error.message}`);
+            }
+        });
+
+        // Initial setup on window load
+        window.onload = initializeSupabase;
+
+
+        // JavaScript for scroll-triggered animations (kept from previous educational website)
+        document.addEventListener('DOMContentLoaded', () => {
+            const faders = document.querySelectorAll('.animate-fade-in');
+
+            const appearOptions = {
+                threshold: 0.1, // Element is 10% in view
+                rootMargin: "0px 0px -50px 0px" // Start animation 50px before element is fully in view
+            };
+
+            const appearOnScroll = new IntersectionObserver((entries, appearOnScroll) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) {
+                        return;
+                    } else {
+                        entry.target.classList.add('opacity-100');
+                        entry.target.classList.remove('opacity-0'); /* Ensure starting state is handled by CSS */
+                        appearOnScroll.unobserve(entry.target);
+                    }
+                });
+            }, appearOptions);
+
+            faders.forEach(fader => {
+                fader.classList.add('opacity-0'); // Initial state for animation
+                appearOnScroll.observe(fader);
+            });
+        });
+    </script>
+</body>
+</html>
